@@ -1,7 +1,8 @@
 {
     "name": "Automatically create an incident on Palo Alto Cortex XSOAR",
     "tags": [
-        "Alerts"
+        "Alerts",
+        "XSOAR"
     ],
     "nodes": {
         "0": {

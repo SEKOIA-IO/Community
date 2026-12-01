@@ -128,7 +128,7 @@
             "arguments": {
                 "uuid": "{{ node.0['alert_uuid'] }}",
                 "author": "Crowdsec Smoke DB Playbook",
-                "content": "No information on the IP address {{ node.1['output'][0] }} on CrowdSec"
+                "content": "No information on the IP address {{ node.10.events[0][\"source.ip\"] }} on CrowdSec"
             },
             "action_uuid": "0d323de3-a864-4afe-a0c3-e7ff45883d7a",
             "module_uuid": "92d8bb47-7c51-445d-81de-ae04edbb6f0a"
