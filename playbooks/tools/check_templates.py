@@ -472,20 +472,23 @@ def check_uniqueness(templates: dict[str, dict], report: Report) -> None:
 
 
 def check_tags(templates: dict[str, dict], report: Report) -> None:
-    spellings: dict[str, set[str]] = {}
+    """Warn on a tag spelt differently from the spelling most templates use."""
+    counts: dict[str, dict[str, int]] = {}
     for template in templates.values():
         for tag in template.get("tags") or []:
             if isinstance(tag, str):
-                spellings.setdefault(tag.lower(), set()).add(tag)
+                spellings = counts.setdefault(tag.lower(), {})
+                spellings[tag] = spellings.get(tag, 0) + 1
     for name, template in templates.items():
         for tag in template.get("tags") or []:
             if not isinstance(tag, str):
                 continue
-            if tag[:1] != tag[:1].upper():
-                report.warning(name, f"tag '{tag}' should start with a capital letter (tags are case sensitive in the template picker).")
-            others = spellings.get(tag.lower(), set()) - {tag}
-            if others:
-                report.warning(name, f"tag '{tag}' is also spelt {', '.join(sorted(others))} in other templates.")
+            spellings = counts[tag.lower()]
+            usual = max(spellings, key=lambda s: (spellings[s], s[:1].isupper()))
+            if tag != usual:
+                report.warning(name, f"tag '{tag}' is spelt '{usual}' in the other templates (tags are case sensitive).")
+            elif tag[:1] != tag[:1].upper():
+                report.warning(name, f"tag '{tag}' should start with a capital letter (tags are case sensitive).")
 
 
 # --------------------------------------------------------------------------- main
