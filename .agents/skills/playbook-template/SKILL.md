@@ -67,7 +67,7 @@ Then review what no static check sees. Read the playbook as a run would:
 - **The trigger fits the use case.** A manual trigger for an analyst action, "Alert Created" for something that must run on every alert. An expensive step (sandbox, paid API) on every alert needs a condition before it.
 - **The data exists.** Event fields must be fields of the Sekoia event taxonomy that the expected intakes produce (`source.ip`, `url.original`, `file.hash.sha256`...). A field no intake produces makes every run fail.
 - **All the data is read.** `$.events[0]` reads the first event only. To use every value of a field across the alert's events, use the action "Get Event Field Common Values" and `jsonpath("$.fields[*].common_values[*]['name']", True)`, as the IOC collection templates do.
-- **Loops keep their results.** A store operator inside a foreach must `append`; `set` keeps only the last value.
+- **Loops keep their results.** A store operator that collects results across a foreach's iterations must `append`; `set` keeps only the last value. `set` stays right for a value used within one iteration.
 - **Every branch ends somewhere useful.** No placeholder node that does nothing, and no branch named after an output the action does not have.
 - **The description matches the playbook.**
 
