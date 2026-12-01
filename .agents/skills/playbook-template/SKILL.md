@@ -36,7 +36,7 @@ The export removes the accounts (module and trigger configurations). Look for th
 - email addresses, user or team names, customer or company names;
 - anything that looks like a secret, even partly.
 
-Then say in the description which values the reader must change. Show the user every value you replaced.
+Then say in the description which values the reader must change. Show the user every value you replaced, with its node and field; for a secret, give the node and field only, never the value.
 
 ## 3. Complete the file
 
