@@ -1,0 +1,37 @@
+{
+  "_comment": "Modules, triggers and actions built into the Sekoia playbook engine. They are not in SEKOIA-IO/automation-library, so the template check cannot find them there. Update this file when the platform adds a built-in.",
+  "modules": [
+    {
+      "uuid": "1ad1b7ce-e335-4532-83ce-1d43c864720c",
+      "name": "Built-in triggers",
+      "triggers": [
+        { "uuid": "5039c9fe-b2d8-40b3-a11b-d2a810ddbf91", "name": "Cron" },
+        { "uuid": "f7e1c3d0-4b8a-4f5e-9c6b-2e1f3a5b6c7d", "name": "Webhook" }
+      ],
+      "actions": []
+    },
+    {
+      "uuid": "5fdf8838-1529-4243-8fbc-e6bfa7b52e30",
+      "name": "STIX",
+      "triggers": [],
+      "actions": [
+        { "uuid": "d608959a-d644-4112-a484-d9302bfbf817", "name": "Add Source" },
+        { "uuid": "270f4582-575c-4b8d-a884-73a3ccd6a97c", "name": "Add Tags" },
+        { "uuid": "61dc06df-656a-4894-9dfd-c3da9d75a1c0", "name": "Create Relationships" },
+        { "uuid": "b1ea7fe2-bf66-4b43-a45d-1326543a8734", "name": "Cryptolaemus To STIX" },
+        { "uuid": "5bbc06fd-8a8f-4863-b770-29f58c11b8dd", "name": "CVE to STIX" },
+        { "uuid": "0dc508da-ae83-47a3-8e41-14ab19e16a10", "name": "Filter bundle" },
+        { "uuid": "7b0ff5ef-70c2-4457-80ca-482283de8baf", "name": "Json objects to Observables" },
+        { "uuid": "9d95a711-ec89-47bb-a1f5-af80d4bc245d", "name": "VirusTotal LiveHunt to Observables" },
+        { "uuid": "542a0462-4d9c-42be-a07e-7e8cae862da3", "name": "MISP to STIX" },
+        { "uuid": "1f051d4a-fb3b-4310-af41-897dff1235e3", "name": "Observables to Contextualized Indicators" },
+        { "uuid": "78be91eb-5e01-4195-a21e-e3c67887de29", "name": "Observables to Indicators" },
+        { "uuid": "57e21032-669c-4cdc-ade6-5a55eba657bb", "name": "Remove Orphan Objects" },
+        { "uuid": "4fefc65c-cd02-483f-bdad-91daf1203772", "name": "Split bundle" },
+        { "uuid": "b21983b4-b6ca-453c-9ab1-6671e67ea4f8", "name": "STIX to MISP" },
+        { "uuid": "3b7ae40a-2fb8-451f-9ede-7f7a906c7132", "name": "Strings to Observables" },
+        { "uuid": "00bbb94c-f521-4d66-84b3-5c60914d213a", "name": "fetch_taxii2_collection" }
+      ]
+    }
+  ]
+}
