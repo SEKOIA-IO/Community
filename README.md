@@ -5,12 +5,7 @@ playbooks and much more to help you make the most of the capabilities of the Sek
 
 For questions and feedback, please contact support@sekoia.io 
 
-## Playbook template
+## Playbook templates
 
-You can add playbook template in the folder: "playbooks/templates".
-Your template must NOT contain the fields:
-    "trigger_configuration_uuid"
-    "module_configuration_uuid"
-    "community_uuid"
-Your need to add your new template file to the list of template in the file: 
-    "playbooks/templates/playbooks.json"
+Playbook templates appear in the Sekoia playbook editor under **Start from a template**, for every customer.
+To contribute one, read [playbooks/README.md](playbooks/README.md): build and run it in Sekoia, export it, check it, open a pull request.

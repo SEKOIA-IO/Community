@@ -1,0 +1,42 @@
+name: Playbook template idea
+description: Suggest a playbook template, or tell us you are building one
+labels: ["playbook-template", "idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Templates appear in the Sekoia playbook editor under **Start from a template**, for every customer.
+        Ideas with a clear use case and the integrations they need are the easiest to pick up, by us or by anyone in the community.
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use case
+      description: 'What should happen, when, and for whom? Example: "When an alert on a phishing rule is created, check the sender''s domain and comment the verdict."'
+    validations:
+      required: true
+  - type: input
+    id: integrations
+    attributes:
+      label: Integrations
+      description: The products the playbook talks to (e.g. Microsoft Entra ID, Jira, VirusTotal).
+  - type: dropdown
+    id: trigger
+    attributes:
+      label: Trigger
+      options:
+        - Manual, from an alert
+        - Alert created or updated
+        - Case created or updated
+        - Scheduled (cron)
+        - Webhook
+        - Not sure
+  - type: dropdown
+    id: contribution
+    attributes:
+      label: Will you build it?
+      options:
+        - Yes, I will open a pull request
+        - I can help test it
+        - No, it is an idea for someone else
+    validations:
+      required: true

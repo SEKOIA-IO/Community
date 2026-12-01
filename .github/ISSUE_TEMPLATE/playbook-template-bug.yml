@@ -1,0 +1,22 @@
+name: Broken playbook template
+description: A template from the playbook editor fails or does not do what it says
+labels: ["playbook-template", "bug"]
+body:
+  - type: input
+    id: template
+    attributes:
+      label: Template
+      description: Its name in the editor, or its file under playbooks/templates/.
+    validations:
+      required: true
+  - type: textarea
+    id: what-happens
+    attributes:
+      label: What happens
+      description: The node that fails and its error message. Remove any customer data before posting.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
