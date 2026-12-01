@@ -21,7 +21,7 @@ A template is a playbook that worked in a real Sekoia community. Do not write on
   python playbooks/tools/export_template.py <playbook_uuid> <lower_case_name>.json [--base-url <region API URL>]
   ```
 
-  Ask the user to set `SEKOIA_API_KEY` in their shell (`read -s SEKOIA_API_KEY && export SEKOIA_API_KEY`). Never write the key in a command, a file or a script.
+  `SEKOIA_API_KEY` must already be set in the environment the agent was started from. If it is not, ask the user to run the export command above themselves in their terminal (`read -s SEKOIA_API_KEY && export SEKOIA_API_KEY` first), then continue from the exported file. Never write the key in a command, a file or a script, and never ask for it in the conversation.
 - If the user only has an idea, do not invent a template: suggest an issue with the "Playbook template idea" form.
 - If the user asks you to edit an existing template, keep its `uuid`: the platform updates the published template in place. A new template always gets a new `uuid` (the export script sets one).
 
