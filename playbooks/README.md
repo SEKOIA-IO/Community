@@ -26,6 +26,8 @@ A template merged on `main` is published with the next release of the Sekoia pla
    ```
 5. **Open a pull request** and fill in the checklist. The same check runs on the pull request.
 
+Working with an AI coding agent? It finds its instructions in [`AGENTS.md`](../AGENTS.md) and [`.agents/skills/playbook-template`](../.agents/skills/playbook-template/SKILL.md): the same steps, plus what it must never do (write a secret, invent identifiers, silence the check).
+
 Not ready to build it? [Open an idea](https://github.com/SEKOIA-IO/Community/issues/new?template=playbook-template-request.yml): someone else may pick it up.
 
 ## What makes a good template
