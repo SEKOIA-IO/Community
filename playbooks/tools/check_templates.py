@@ -13,8 +13,8 @@ Usage:
 
     --automation-library  A checkout of SEKOIA-IO/automation-library (branch `production`).
                           Only the JSON manifests are read.
-    --changed             The template files a pull request touches. Errors in other files are
-                          reported as warnings, so a contributor is never blocked by someone else's bug.
+    --changed             The template files a pull request touches. Only they are reported in detail;
+                          errors in other files are summed up and never block the pull request.
     --base                The git ref a pull request targets (e.g. origin/main): --changed is read from git.
 
 Requires Python 3.11+, `jsonschema` and `jinja2`.
@@ -536,28 +536,33 @@ def main() -> int:
     check_tags(templates, report)
 
     changed = None if args.changed is None else {Path(c).name for c in args.changed}
-    blocking = {f: m for f, m in report.errors.items() if changed is None or f in changed}
-    inherited = {f: m for f, m in report.errors.items() if f not in blocking}
-
-    for file in sorted(set(report.errors) | set(report.warnings)):
-        if changed is not None and file not in changed and file not in inherited:
-            continue
-        lines = [("error", m) for m in blocking.get(file, [])]
-        lines += [("warning", f"(already on main) {m}") for m in inherited.get(file, [])]
+    # On a pull request, only its own files are reported in detail and annotated: the problems
+    # already on main are summed up in one line, so a contributor sees what is theirs to fix
+    shown = sorted(
+        f for f in set(report.errors) | set(report.warnings) if changed is None or f in changed
+    )
+    for file in shown:
+        lines = [("error", m) for m in report.errors.get(file, [])]
         lines += [("warning", m) for m in report.warnings.get(file, [])]
-        if not lines:
-            continue
         print(f"\n{file}")
         for level, message in lines:
             print(f"  {'x' if level == 'error' else '!'} {message}")
             annotate(level, file, message)
 
-    errors = sum(len(m) for m in blocking.values())
-    warnings = sum(len(m) for m in report.warnings.values()) + sum(len(m) for m in inherited.values())
+    errors = sum(len(report.errors.get(f, [])) for f in shown)
+    warnings = sum(len(report.warnings.get(f, [])) for f in shown)
+    scope = "" if changed is None else f" ({sum(1 for f in files if f in changed)} in this pull request)"
     print(
-        f"\n{len(files)} templates checked against {len(catalogue.actions)} actions and "
+        f"\n{len(files)} templates{scope} checked against {len(catalogue.actions)} actions and "
         f"{len(catalogue.triggers)} triggers: {errors} error(s), {warnings} warning(s)."
     )
+    if changed is not None:
+        elsewhere = sorted(f for f in report.errors if f not in changed)
+        if elsewhere:
+            print(
+                f"Already on main, in files this pull request does not touch: errors in {len(elsewhere)} "
+                f"template(s) ({', '.join(elsewhere)}). They do not block this pull request."
+            )
     return 1 if errors else 0
 
 

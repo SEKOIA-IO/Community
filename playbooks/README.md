@@ -48,7 +48,7 @@ Errors block the merge. They are what the platform refuses when it loads the tem
 - the arguments of each action match its definition, required arguments included (a Jinja value such as `{{ node.1.uuid }}` is accepted for any type);
 - operators are well formed, Jinja is valid, and every `node.N` a field reads exists.
 
-Warnings do not block: empty description, unreachable node, a branch that matches no case or no output of its action, a field read from a node that its action does not declare in its result (`node.1.first_seen` instead of `first_seen_at`), tag spelling. In a pull request, an error in a file the pull request does not touch is shown as a warning.
+Warnings do not block: empty description, unreachable node, a branch that matches no case or no output of its action, a field read from a node that its action does not declare in its result (`node.1.first_seen` instead of `first_seen_at`), tag spelling. In a pull request, only the files it touches are reported in detail: a problem already on `main` in another file is summed up in one line and does not block it.
 
 The check is a pre-flight. The platform runs its own validation when it loads the templates.
 
