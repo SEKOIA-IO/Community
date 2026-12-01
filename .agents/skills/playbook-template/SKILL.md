@@ -29,7 +29,7 @@ Never type an `action_uuid`, `trigger_uuid` or `module_uuid` from memory. They c
 
 ## 2. Remove everything that belongs to the user's environment
 
-The export removes the accounts (module and trigger configurations). Look for the rest in the arguments, conditions and store operators, and replace each value with `_to_update_`:
+The export removes the accounts (module and trigger configurations) and nothing else: until this step is done, the exported file holds the playbook's arguments as they are, so do not commit it before. Look for the rest in the arguments, conditions and store operators, and replace each value with `_to_update_`:
 
 - URLs and host names (`atlassian.net`, `webhook.office.com`, `hooks.slack.com`, internal domains);
 - identifiers of the community: IOC collection ids (`ioc-collection--...`), asset, rule, case or community UUIDs, project keys;
