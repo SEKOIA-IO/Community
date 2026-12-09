@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Sekoia support
+    url: https://docs.sekoia.io/getting_started/support_and_resources/
+    about: For a problem with your Sekoia account or data, contact support rather than opening a public issue.

@@ -1,0 +1,60 @@
+name: Playbook templates
+
+on:
+  pull_request:
+    paths:
+      - "playbooks/**"
+      - ".github/workflows/playbook-templates.yml"
+  push:
+    branches: [main]
+    paths:
+      - "playbooks/**"
+  # An action can be removed or changed in automation-library after a template was merged
+  schedule:
+    - cron: "23 6 * * 1" # Monday, 06:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check playbook templates
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install the checker dependencies
+        run: pip install "jsonschema==4.26.0" "jinja2==3.1.6"
+
+      # The catalogue the platform runs: the production branch of automation-library, manifests only
+      - name: Fetch the automation-library manifests
+        run: |
+          git clone --quiet --depth 1 --filter=blob:none --sparse --branch production \
+            https://github.com/SEKOIA-IO/automation-library.git "$RUNNER_TEMP/automation-library"
+          git -C "$RUNNER_TEMP/automation-library" sparse-checkout set --no-cone \
+            '/*/manifest.json' '/*/action_*.json' '/*/trigger_*.json'
+
+      - name: Check the templates
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            # Only the files of the pull request block it: an older bug on main is reported as a warning
+            python playbooks/tools/check_templates.py --automation-library "$RUNNER_TEMP/automation-library" \
+              --base "origin/${BASE_REF}"
+          else
+            python playbooks/tools/check_templates.py --automation-library "$RUNNER_TEMP/automation-library"
+          fi
