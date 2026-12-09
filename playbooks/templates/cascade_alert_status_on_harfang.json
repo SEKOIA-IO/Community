@@ -1,4 +1,5 @@
 {
+  "uuid": "d8657112-5531-43d7-8aaf-96725b1a74e7",
   "name": "Cascade alert status to HarfangLab",
   "nodes": {
     "0": {
@@ -231,6 +232,6 @@
       "module_configuration_uuid": null
     }
   },
-  "description": "",
+  "description": "Cascade an alert based on HarfangLab events to Harfang console based on ThreatId",
   "community_uuid": null
 }

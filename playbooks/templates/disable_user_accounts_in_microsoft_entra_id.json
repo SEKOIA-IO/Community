@@ -239,10 +239,10 @@
     }
   },
   "tags": [
-    "alerts",
-    "assets",
-    "microsoft entra id",
-    "remediation"
+    "Alerts",
+    "Assets",
+    "Microsoft Entra ID",
+    "Remediation"
   ],
   "workspace": "Operation Center"
 }

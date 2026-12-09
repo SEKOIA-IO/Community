@@ -1,8 +1,10 @@
 {
     "name": "Jira ticket on alert",
-    "description": "",
+    "description": "Create Jira ticket when new alerts are created.",
     "tags": [
-        "Alerts"
+        "Alerts",
+        "Notifications",
+        "Jira"
     ],
     "nodes": {
         "1": {
@@ -82,7 +84,7 @@
             },
             "arguments": {
                 "uuid": "{{ store.alert.uuid }}",
-                "content": "New Jira ticket: https://_to_update_.atlassian.net/jira/servicedesk/projects/_to_update_/{{ node.18['json'][\"key\"] }}"
+                "content": "New Jira ticket: https://_to_update_.atlassian.net/jira/servicedesk/projects/_to_update_/{{ node.34['json'][\"key\"] }}"
             },
             "action_uuid": "0d323de3-a864-4afe-a0c3-e7ff45883d7a",
             "module_uuid": "92d8bb47-7c51-445d-81de-ae04edbb6f0a"
@@ -92,7 +94,7 @@
             "type": "operator",
             "cases": [
                 {
-                    "left": "{{ node.18.status_code | int }}",
+                    "left": "{{ node.34.status_code | int }}",
                     "name": "status_check",
                     "right": "{{ 201 | int }}",
                     "comparison": "!=",
