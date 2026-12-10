@@ -1,0 +1,96 @@
+{
+  "uuid": "97f0425d-a7b2-490c-85b0-9da501421711",
+  "name": "Get the context of an alert",
+  "description": "Sub-playbook that gathers what an alert is about. Call it with the input `alert` (UUID or short ID). Returns `short_id`, `title`, `rule`, `urgency`, `entity`, `first_seen_at`, `last_seen_at`, and the most common values of the alert's events as lists: `source_ips`, `destination_ips`, `users`, `hosts`, `domains`, `urls`, `file_hashes`, `processes`. Start your enrichment and response playbooks with it instead of repeating Get Alert and the event queries.\n\nReads the event fields `source.ip`, `destination.ip`, `user.name`, `host.name`, `url.domain`, `url.original`, `file.hash.sha256`, `process.name`.\n\nNothing to fill in.",
+  "tags": [
+    "Sub-playbook",
+    "Alerts",
+    "Enrichment"
+  ],
+  "nodes": {
+    "0": {
+      "name": "Called by a playbook",
+      "type": "trigger",
+      "outputs": {
+        "default": [
+          "1"
+        ]
+      },
+      "position": {
+        "x": 400.0,
+        "y": 0.0
+      },
+      "module_uuid": "1ad1b7ce-e335-4532-83ce-1d43c864720c",
+      "trigger_uuid": "f7e1c3d0-4b8a-4f5e-9c6b-2e1f3a5b6c7d",
+      "called_by_playbook": true
+    },
+    "1": {
+      "name": "Get Alert",
+      "type": "action",
+      "outputs": {
+        "default": [
+          "2"
+        ]
+      },
+      "position": {
+        "x": 400.0,
+        "y": 180.0
+      },
+      "arguments": {
+        "uuid": "{{ node.0.alert }}"
+      },
+      "action_uuid": "8d189665-5401-4098-8d60-944de9a6199a",
+      "module_uuid": "92d8bb47-7c51-445d-81de-ae04edbb6f0a"
+    },
+    "2": {
+      "name": "Get the values of the alert's events",
+      "type": "action",
+      "outputs": {
+        "default": [
+          "3"
+        ]
+      },
+      "position": {
+        "x": 400.0,
+        "y": 360.0
+      },
+      "arguments": {
+        "query": "alert_short_ids:{{ node.1.short_id }}",
+        "fields": "source.ip,destination.ip,user.name,host.name,url.domain,url.original,file.hash.sha256,process.name",
+        "latest_time": "{{ node.1.last_seen_at }}",
+        "earliest_time": "{{ node.1.first_seen_at }}"
+      },
+      "action_uuid": "e26662f6-c40d-45ae-bd3f-4f1a13684ffb",
+      "module_uuid": "92d8bb47-7c51-445d-81de-ae04edbb6f0a"
+    },
+    "3": {
+      "name": "Exit",
+      "type": "operator",
+      "outputs": {
+        "default": []
+      },
+      "subtype": "return",
+      "position": {
+        "x": 400.0,
+        "y": 540.0
+      },
+      "result_template": {
+        "rule": "{{ node.1.rule.name }}",
+        "urls": "{{ node.2.fields | selectattr('name', 'equalto', 'url.original') | map(attribute='common_values') | first | default([]) | map(attribute='name') | list }}",
+        "hosts": "{{ node.2.fields | selectattr('name', 'equalto', 'host.name') | map(attribute='common_values') | first | default([]) | map(attribute='name') | list }}",
+        "title": "{{ node.1.title }}",
+        "users": "{{ node.2.fields | selectattr('name', 'equalto', 'user.name') | map(attribute='common_values') | first | default([]) | map(attribute='name') | list }}",
+        "entity": "{{ node.1.entity.name }}",
+        "domains": "{{ node.2.fields | selectattr('name', 'equalto', 'url.domain') | map(attribute='common_values') | first | default([]) | map(attribute='name') | list }}",
+        "urgency": "{{ node.1.urgency.current_value }}",
+        "short_id": "{{ node.1.short_id }}",
+        "processes": "{{ node.2.fields | selectattr('name', 'equalto', 'process.name') | map(attribute='common_values') | first | default([]) | map(attribute='name') | list }}",
+        "source_ips": "{{ node.2.fields | selectattr('name', 'equalto', 'source.ip') | map(attribute='common_values') | first | default([]) | map(attribute='name') | list }}",
+        "file_hashes": "{{ node.2.fields | selectattr('name', 'equalto', 'file.hash.sha256') | map(attribute='common_values') | first | default([]) | map(attribute='name') | list }}",
+        "last_seen_at": "{{ node.1.last_seen_at }}",
+        "first_seen_at": "{{ node.1.first_seen_at }}",
+        "destination_ips": "{{ node.2.fields | selectattr('name', 'equalto', 'destination.ip') | map(attribute='common_values') | first | default([]) | map(attribute='name') | list }}"
+      }
+    }
+  }
+}

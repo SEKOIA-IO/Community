@@ -1,0 +1,111 @@
+{
+  "uuid": "ee1b33ed-7bbc-4db5-b682-781892239829",
+  "name": "Open a case from a ServiceNow security incident",
+  "description": "Opens a case when ServiceNow sends a new security incident, and comments the case each time the incident is sent again. The case is tagged `servicenow:<incident number>`, which is how the next calls find it. Its priority follows the ServiceNow priority (1 and 2 high, 3 medium, 4 and 5 low).\n\nNeeds: a webhook trigger with the content type `application/json` and a header authentication, and a ServiceNow business rule or outbound REST message that sends the header and a JSON body with `number` and `short_description`, plus optionally `description`, `priority`, `state`, `caller`, `cmdb_ci`, `assignment_group`, `comments` and `link`.\n\nNothing to fill in.",
+  "tags": [
+    "Webhook",
+    "Cases",
+    "ServiceNow"
+  ],
+  "nodes": {
+    "0": {
+      "name": "Security incident from ServiceNow",
+      "type": "trigger",
+      "outputs": {
+        "default": [
+          "1"
+        ]
+      },
+      "position": {
+        "x": 400.0,
+        "y": 0.0
+      },
+      "module_uuid": "1ad1b7ce-e335-4532-83ce-1d43c864720c",
+      "trigger_uuid": "f7e1c3d0-4b8a-4f5e-9c6b-2e1f3a5b6c7d"
+    },
+    "1": {
+      "name": "Find the case of this incident",
+      "type": "action",
+      "outputs": {
+        "default": [
+          "2"
+        ]
+      },
+      "position": {
+        "x": 400.0,
+        "y": 180.0
+      },
+      "arguments": {
+        "limit": 1,
+        "match[tags]": "servicenow:{{ node.0.number }}",
+        "match[type]": "manual,automatic"
+      },
+      "action_uuid": "ac749619-3763-4029-b276-d13d9df9824f",
+      "module_uuid": "92d8bb47-7c51-445d-81de-ae04edbb6f0a"
+    },
+    "2": {
+      "name": "Case already open?",
+      "type": "operator",
+      "cases": [
+        {
+          "left": "{{ node.1.total }}",
+          "name": "Already open",
+          "right": 0,
+          "comparison": ">"
+        }
+      ],
+      "outputs": {
+        "else": [
+          "3"
+        ],
+        "Already open": [
+          "4"
+        ]
+      },
+      "subtype": "condition",
+      "position": {
+        "x": 400.0,
+        "y": 360.0
+      }
+    },
+    "3": {
+      "name": "Create case",
+      "type": "action",
+      "outputs": {
+        "default": []
+      },
+      "position": {
+        "x": 550.0,
+        "y": 540.0
+      },
+      "arguments": {
+        "tags": [
+          "servicenow",
+          "servicenow:{{ node.0.number }}"
+        ],
+        "title": "[{{ node.0.number }}] {{ node.0.short_description }}",
+        "priority": "{% set p = (node.0.priority | default('3') | string)[:1] %}{% if p in ['1', '2'] %}high{% elif p == '3' %}medium{% else %}low{% endif %}",
+        "description": "**Opened from ServiceNow** incident {% if node.0.link is defined %}[{{ node.0.number }}]({{ node.0.link }}){% else %}{{ node.0.number }}{% endif %}.\n\n{{ node.0.description | default('No description.') }}\n\n| ServiceNow field | Value |\n|---|---|\n| Priority | {{ node.0.priority | default('-') }} |\n| Caller | {{ node.0.caller | default('-') }} |\n| Configuration item | {{ node.0.cmdb_ci | default('-') }} |\n| Assignment group | {{ node.0.assignment_group | default('-') }} |"
+      },
+      "action_uuid": "0ccabc04-43b4-4564-b9b2-08b80e0e1ecf",
+      "module_uuid": "92d8bb47-7c51-445d-81de-ae04edbb6f0a"
+    },
+    "4": {
+      "name": "Comment case",
+      "type": "action",
+      "outputs": {
+        "default": []
+      },
+      "position": {
+        "x": 250.0,
+        "y": 540.0
+      },
+      "arguments": {
+        "uuid": "{{ node.1['items'][0]['uuid'] }}",
+        "content": "**[ServiceNow {{ node.0.number }}]** {{ node.0.comments | default('The incident was updated.') }}\n\nState: {{ node.0.state | default('-') }} · Priority: {{ node.0.priority | default('-') }}"
+      },
+      "action_uuid": "0fcabc04-43b4-4564-b9b2-08b80e0e1ecf",
+      "module_uuid": "92d8bb47-7c51-445d-81de-ae04edbb6f0a"
+    }
+  }
+}
