@@ -1,0 +1,232 @@
+{
+  "uuid": "81191ea5-96cf-4aa7-8940-cf2050593340",
+  "name": "Get the status of a case from Microsoft Teams",
+  "description": "Answers in a Microsoft Teams channel with the status of a case: mention the Sekoia outgoing webhook followed by the case ID, e.g. `@Sekoia CA1b2c3d4e5f6`. The card shows the title, status, priority, dates, number of comments and the last comment. An unknown or missing ID gets a usage hint.\n\nNeeds: a webhook trigger with the content type `application/json` and no authentication; in Teams, an outgoing webhook whose callback URL is the webhook URL, and a workflow \"Post to a channel when a webhook request is received\" for the answer.\n\nTo fill in: the URL of the Teams workflow in the node \"Read the message\" (`teams_workflow_url`).",
+  "tags": [
+    "Webhook",
+    "Cases",
+    "MS Teams"
+  ],
+  "nodes": {
+    "0": {
+      "name": "Mention in a Teams channel",
+      "type": "trigger",
+      "outputs": {
+        "default": [
+          "1"
+        ]
+      },
+      "position": {
+        "x": 400.0,
+        "y": 0.0
+      },
+      "module_uuid": "1ad1b7ce-e335-4532-83ce-1d43c864720c",
+      "trigger_uuid": "f7e1c3d0-4b8a-4f5e-9c6b-2e1f3a5b6c7d"
+    },
+    "1": {
+      "name": "Read the message",
+      "type": "operator",
+      "outputs": {
+        "default": [
+          "2"
+        ]
+      },
+      "subtype": "store",
+      "position": {
+        "x": 400.0,
+        "y": 180.0
+      },
+      "modifications": [
+        {
+          "key": "teams_workflow_url",
+          "type": "set",
+          "value": ""
+        },
+        {
+          "key": "case_id",
+          "type": "set",
+          "value": "{{ ((node.0.text | default('')) | replace('&nbsp;', ' ')).split('</at>') | last | trim | truncate(40, True, '') | replace('.', '') | trim }}"
+        }
+      ]
+    },
+    "2": {
+      "name": "Find the case",
+      "type": "action",
+      "outputs": {
+        "default": [
+          "3"
+        ]
+      },
+      "position": {
+        "x": 400.0,
+        "y": 360.0
+      },
+      "arguments": {
+        "limit": 1,
+        "match[type]": "manual,automatic",
+        "match[short_id]": "{{ store.case_id or 'none' }}"
+      },
+      "action_uuid": "ac749619-3763-4029-b276-d13d9df9824f",
+      "module_uuid": "92d8bb47-7c51-445d-81de-ae04edbb6f0a"
+    },
+    "3": {
+      "name": "Case found?",
+      "type": "operator",
+      "cases": [
+        {
+          "left": "{{ node.2.total }}",
+          "name": "Found",
+          "right": 0,
+          "comparison": ">"
+        }
+      ],
+      "outputs": {
+        "else": [
+          "6"
+        ],
+        "Found": [
+          "4"
+        ]
+      },
+      "subtype": "condition",
+      "position": {
+        "x": 400.0,
+        "y": 540.0
+      }
+    },
+    "4": {
+      "name": "Get the last comment",
+      "type": "action",
+      "outputs": {
+        "default": [
+          "5"
+        ]
+      },
+      "position": {
+        "x": 250.0,
+        "y": 720.0
+      },
+      "arguments": {
+        "sort": "created_at",
+        "limit": 1,
+        "case_uuid": "{{ node.2['items'][0].uuid }}",
+        "direction": "desc"
+      },
+      "action_uuid": "03af92ec-7129-4e01-8ace-40c2d66095f5",
+      "module_uuid": "92d8bb47-7c51-445d-81de-ae04edbb6f0a"
+    },
+    "5": {
+      "name": "Answer in Teams",
+      "type": "action",
+      "outputs": {
+        "default": []
+      },
+      "position": {
+        "x": 250.0,
+        "y": 900.0
+      },
+      "arguments": {
+        "url": "{{ store.teams_workflow_url }}",
+        "json": {
+          "type": "message",
+          "attachments": [
+            {
+              "content": {
+                "body": [
+                  {
+                    "size": "Medium",
+                    "text": "{{ node.2['items'][0].short_id }} · {{ node.2['items'][0].title }}",
+                    "type": "TextBlock",
+                    "wrap": true,
+                    "weight": "Bolder"
+                  },
+                  {
+                    "type": "FactSet",
+                    "facts": [
+                      {
+                        "title": "Status",
+                        "value": "{{ node.2['items'][0].status }}"
+                      },
+                      {
+                        "title": "Priority",
+                        "value": "{{ node.2['items'][0].priority }}"
+                      },
+                      {
+                        "title": "Opened",
+                        "value": "{{ node.2['items'][0].created_at[:16] | replace('T', ' ') }} UTC"
+                      },
+                      {
+                        "title": "Last update",
+                        "value": "{{ node.2['items'][0].updated_at[:16] | replace('T', ' ') }} UTC"
+                      },
+                      {
+                        "title": "Comments",
+                        "value": "{{ node.2['items'][0].number_of_comments }} in total"
+                      }
+                    ]
+                  },
+                  {
+                    "text": "{% if (node.4['items'] | first | default({})).get('content') %}**Last comment** ({{ (node.4['items'] | first | default({})).created_at[:16] | replace('T', ' ') }} UTC): {{ (node.4['items'] | first | default({})).content | truncate(400) }}{% else %}No comment yet.{% endif %}",
+                    "type": "TextBlock",
+                    "wrap": true
+                  }
+                ],
+                "type": "AdaptiveCard",
+                "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                "version": "1.4"
+              },
+              "contentType": "application/vnd.microsoft.card.adaptive"
+            }
+          ]
+        },
+        "method": "post"
+      },
+      "action_uuid": "40bcf3c0-aa8b-4111-9b4e-f3caffccb4e5",
+      "module_uuid": "5894985f-91eb-46db-9306-cc5ac6463d3d"
+    },
+    "6": {
+      "name": "Explain in Teams",
+      "type": "action",
+      "outputs": {
+        "default": []
+      },
+      "position": {
+        "x": 550.0,
+        "y": 720.0
+      },
+      "arguments": {
+        "url": "{{ store.teams_workflow_url }}",
+        "json": {
+          "type": "message",
+          "attachments": [
+            {
+              "content": {
+                "body": [
+                  {
+                    "size": "Medium",
+                    "text": "No case {{ store.case_id or '' }}",
+                    "type": "TextBlock",
+                    "wrap": true,
+                    "weight": "Bolder"
+                  },
+                  {
+                    "text": "Mention me with the ID of a case, e.g. `@Sekoia CA1b2c3d4e5f6`. {% if store.case_id %}No case has the ID {{ store.case_id }}.{% endif %}",
+                    "type": "TextBlock",
+                    "wrap": true
+                  }
+                ],
+                "type": "AdaptiveCard",
+                "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                "version": "1.4"
+              },
+              "contentType": "application/vnd.microsoft.card.adaptive"
+            }
+          ]
+        },
+        "method": "post"
+      },
+      "action_uuid": "40bcf3c0-aa8b-4111-9b4e-f3caffccb4e5",
+      "module_uuid": "5894985f-91eb-46db-9306-cc5ac6463d3d"
+    }
+  }
+}

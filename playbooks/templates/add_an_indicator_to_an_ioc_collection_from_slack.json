@@ -1,0 +1,162 @@
+{
+  "uuid": "f1e1de78-3239-4e46-ac36-1cfa02f60df1",
+  "name": "Add an indicator to an IOC collection from Slack",
+  "description": "Lets analysts add an indicator to an IOC collection from Slack with a slash command: `/sekoia-ioc <indicator> [reason]`. The playbook recognizes IP addresses, domains, URLs, emails and hashes, defanged values included (`1.2.3[.]4`, `hxxp://`), adds the indicator for 30 days, then answers in the channel through the `response_url` of the command. An unrecognized value gets a usage hint that only its author sees.\n\nNeeds: a webhook trigger created with the content type `application/x-www-form-urlencoded` and no authentication, and a Slack app with a slash command whose Request URL is the webhook URL. No Slack token is stored in the playbook.\n\nTo fill in: the IOC collection in the node \"Add IOC to IOC Collection\".",
+  "tags": [
+    "Webhook",
+    "IOC Collection",
+    "Slack"
+  ],
+  "nodes": {
+    "0": {
+      "name": "Slash command from Slack",
+      "type": "trigger",
+      "outputs": {
+        "default": [
+          "1"
+        ]
+      },
+      "position": {
+        "x": 400.0,
+        "y": 0.0
+      },
+      "module_uuid": "1ad1b7ce-e335-4532-83ce-1d43c864720c",
+      "trigger_uuid": "f7e1c3d0-4b8a-4f5e-9c6b-2e1f3a5b6c7d"
+    },
+    "1": {
+      "name": "Read the command",
+      "type": "operator",
+      "outputs": {
+        "default": [
+          "2"
+        ]
+      },
+      "subtype": "store",
+      "position": {
+        "x": 400.0,
+        "y": 180.0
+      },
+      "modifications": [
+        {
+          "key": "indicator",
+          "type": "set",
+          "value": "{{ ((node.0.text | default('')).split() | first | default('')) | replace('[.]', '.') | replace('[:]', ':') | replace('hxxp', 'http') }}"
+        },
+        {
+          "key": "reason",
+          "type": "set",
+          "value": "{{ (node.0.text | default('')).split(None, 1)[1] if (node.0.text | default('')).split() | length > 1 else 'No reason given' }}"
+        }
+      ]
+    },
+    "2": {
+      "name": "Recognize the indicator type",
+      "type": "operator",
+      "outputs": {
+        "default": [
+          "3"
+        ]
+      },
+      "subtype": "store",
+      "position": {
+        "x": 400.0,
+        "y": 360.0
+      },
+      "modifications": [
+        {
+          "key": "indicator_type",
+          "type": "set",
+          "value": "{% set v = store.indicator %}{% if v | regex_match('([0-9]{1,3}[.]){3}[0-9]{1,3}') or v | regex_match('[0-9A-Fa-f]{0,4}(:[0-9A-Fa-f]{0,4}){2,7}') %}IP address{% elif v | regex_match('https?://[^ ]+', True) %}url{% elif v | regex_match('[0-9A-Fa-f]{32}|[0-9A-Fa-f]{40}|[0-9A-Fa-f]{64}') %}hash{% elif v | regex_match('[^@ ]+@[^@ ]+[.][A-Za-z]{2,}') %}email{% elif v | regex_match('([A-Za-z0-9-]+[.])+[A-Za-z]{2,}') %}domain{% endif %}"
+        }
+      ]
+    },
+    "3": {
+      "name": "Indicator recognized?",
+      "type": "operator",
+      "cases": [
+        {
+          "left": "{{ store.indicator_type }}",
+          "name": "Recognized",
+          "right": "",
+          "comparison": "!="
+        }
+      ],
+      "outputs": {
+        "else": [
+          "6"
+        ],
+        "Recognized": [
+          "4"
+        ]
+      },
+      "subtype": "condition",
+      "position": {
+        "x": 400.0,
+        "y": 540.0
+      }
+    },
+    "4": {
+      "name": "Add IOC to IOC Collection",
+      "type": "action",
+      "outputs": {
+        "default": [
+          "5"
+        ]
+      },
+      "position": {
+        "x": 250.0,
+        "y": 720.0
+      },
+      "arguments": {
+        "indicator": "{{ store.indicator }}",
+        "valid_for": 30,
+        "indicator_type": "{{ store.indicator_type }}",
+        "ioc_collection_id": ""
+      },
+      "action_uuid": "0acabc04-43b4-4564-b9b2-08b80e0e1ecf",
+      "module_uuid": "92d8bb47-7c51-445d-81de-ae04edbb6f0a"
+    },
+    "5": {
+      "name": "Confirm in Slack",
+      "type": "action",
+      "outputs": {
+        "default": []
+      },
+      "position": {
+        "x": 250.0,
+        "y": 900.0
+      },
+      "arguments": {
+        "url": "{{ node.0.response_url }}",
+        "json": {
+          "text": ":shield: *{{ store.indicator }}* ({{ store.indicator_type }}) added to the IOC collection by <@{{ node.0.user_id }}> for 30 days.\n>{{ store.reason }}",
+          "response_type": "in_channel"
+        },
+        "method": "post"
+      },
+      "action_uuid": "40bcf3c0-aa8b-4111-9b4e-f3caffccb4e5",
+      "module_uuid": "5894985f-91eb-46db-9306-cc5ac6463d3d"
+    },
+    "6": {
+      "name": "Explain the command in Slack",
+      "type": "action",
+      "outputs": {
+        "default": []
+      },
+      "position": {
+        "x": 550.0,
+        "y": 720.0
+      },
+      "arguments": {
+        "url": "{{ node.0.response_url }}",
+        "json": {
+          "text": ":grey_question: `{{ store.indicator or 'nothing' }}` is not an IP address, domain, URL, email or hash.\nUsage: `{{ node.0.command }} <indicator> [reason]`, e.g. `{{ node.0.command }} 203.0.113.7 C2 seen in the phishing campaign`",
+          "response_type": "ephemeral"
+        },
+        "method": "post"
+      },
+      "action_uuid": "40bcf3c0-aa8b-4111-9b4e-f3caffccb4e5",
+      "module_uuid": "5894985f-91eb-46db-9306-cc5ac6463d3d"
+    }
+  }
+}

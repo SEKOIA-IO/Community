@@ -1,0 +1,65 @@
+{
+  "uuid": "89d60d64-7867-49be-a0fb-f60badeb129b",
+  "name": "Send a message to a Slack channel",
+  "description": "Sub-playbook that posts a message in a Slack channel. Call it from your other playbooks with the input `text` (Slack markdown): the channel is set once, here, instead of in every playbook. Returns `sent` (true when Slack accepted the message).\n\nNeeds: a Slack incoming webhook.\n\nTo fill in: the URL of the incoming webhook in the node \"Post to Slack\".",
+  "tags": [
+    "Sub-playbook",
+    "Notifications",
+    "Slack"
+  ],
+  "nodes": {
+    "0": {
+      "name": "Called by a playbook",
+      "type": "trigger",
+      "outputs": {
+        "default": [
+          "1"
+        ]
+      },
+      "position": {
+        "x": 400.0,
+        "y": 0.0
+      },
+      "module_uuid": "1ad1b7ce-e335-4532-83ce-1d43c864720c",
+      "trigger_uuid": "f7e1c3d0-4b8a-4f5e-9c6b-2e1f3a5b6c7d",
+      "called_by_playbook": true
+    },
+    "1": {
+      "name": "Post to Slack",
+      "type": "action",
+      "outputs": {
+        "default": [
+          "2"
+        ]
+      },
+      "position": {
+        "x": 400.0,
+        "y": 180.0
+      },
+      "arguments": {
+        "url": "",
+        "json": {
+          "text": "{{ node.0.text }}"
+        },
+        "method": "post"
+      },
+      "action_uuid": "40bcf3c0-aa8b-4111-9b4e-f3caffccb4e5",
+      "module_uuid": "5894985f-91eb-46db-9306-cc5ac6463d3d"
+    },
+    "2": {
+      "name": "Exit",
+      "type": "operator",
+      "outputs": {
+        "default": []
+      },
+      "subtype": "return",
+      "position": {
+        "x": 400.0,
+        "y": 360.0
+      },
+      "result_template": {
+        "sent": "{{ node.1.status_code == 200 }}"
+      }
+    }
+  }
+}

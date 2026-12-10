@@ -1,0 +1,242 @@
+{
+  "uuid": "f414b0e8-2b93-4ff4-8b3b-a654aacf1b8e",
+  "name": "Isolate a host with HarfangLab after an analyst approves",
+  "description": "On an urgent alert (urgency 70 or more), asks an analyst whether to isolate the host, then isolates it with HarfangLab. The decision is asked in the Sekoia inbox with the rule, the urgency and the host. Isolate: the host is isolated and the alert is commented. Don't isolate, or no decision within the timeout (1 hour by default): nothing is isolated and the alert says why.\n\nNeeds: a HarfangLab account. Reads the event fields `agent.id` (HarfangLab agent) and `host.name`.\n\nTo fill in: the account of the node \"Isolate the host with HarfangLab\"; on the trigger, the rules to run on. Change the urgency threshold and the timeout to your process.",
+  "tags": [
+    "Alerts",
+    "Human in the loop",
+    "Remediation",
+    "HarfangLab"
+  ],
+  "nodes": {
+    "0": {
+      "name": "Alert Created",
+      "type": "trigger",
+      "outputs": {
+        "default": [
+          "1"
+        ]
+      },
+      "position": {
+        "x": 400.0,
+        "y": 0.0
+      },
+      "module_uuid": "92d8bb47-7c51-445d-81de-ae04edbb6f0a",
+      "trigger_uuid": "785583cf-4377-43ce-a5fb-f4572eb57456"
+    },
+    "1": {
+      "name": "Urgent enough?",
+      "type": "operator",
+      "cases": [
+        {
+          "left": "{{ node.0.urgency }}",
+          "name": "Urgent",
+          "right": 70,
+          "comparison": ">="
+        }
+      ],
+      "outputs": {
+        "else": [],
+        "Urgent": [
+          "2"
+        ]
+      },
+      "subtype": "condition",
+      "position": {
+        "x": 400.0,
+        "y": 180.0
+      }
+    },
+    "2": {
+      "name": "Find the host in the alert's events",
+      "type": "action",
+      "outputs": {
+        "default": [
+          "3"
+        ]
+      },
+      "position": {
+        "x": 400.0,
+        "y": 360.0
+      },
+      "arguments": {
+        "query": "alert_short_ids:{{ node.0.short_id }}",
+        "fields": "agent.id,host.name",
+        "latest_time": "{{ node.0.last_seen_at }}",
+        "earliest_time": "{{ node.0.first_seen_at }}"
+      },
+      "action_uuid": "e26662f6-c40d-45ae-bd3f-4f1a13684ffb",
+      "module_uuid": "92d8bb47-7c51-445d-81de-ae04edbb6f0a"
+    },
+    "3": {
+      "name": "Keep the agent and the host",
+      "type": "operator",
+      "outputs": {
+        "default": [
+          "4"
+        ]
+      },
+      "subtype": "store",
+      "position": {
+        "x": 400.0,
+        "y": 540.0
+      },
+      "modifications": [
+        {
+          "key": "agent_id",
+          "type": "set",
+          "value": "{% for f in node.2.fields if f.name == 'agent.id' %}{{ (f.common_values | first | default({})).get('name', '') }}{% endfor %}"
+        },
+        {
+          "key": "host",
+          "type": "set",
+          "value": "{% for f in node.2.fields if f.name == 'host.name' %}{{ (f.common_values | first | default({})).get('name', '') }}{% endfor %}"
+        }
+      ]
+    },
+    "4": {
+      "name": "HarfangLab agent found?",
+      "type": "operator",
+      "cases": [
+        {
+          "left": "{{ store.agent_id }}",
+          "name": "Found",
+          "right": "",
+          "comparison": "!="
+        }
+      ],
+      "outputs": {
+        "else": [
+          "10"
+        ],
+        "Found": [
+          "5"
+        ]
+      },
+      "subtype": "condition",
+      "position": {
+        "x": 400.0,
+        "y": 720.0
+      }
+    },
+    "5": {
+      "name": "Ask for decision",
+      "type": "operator",
+      "title": "Isolate {{ store.host or store.agent_id }}?",
+      "choices": [
+        {
+          "uuid": "aeb22176-0720-4ed2-b861-7897718a1376",
+          "label": "Isolate"
+        },
+        {
+          "uuid": "5d4d1b1f-1ac7-457a-8174-1287dac375a5",
+          "label": "Don't isolate"
+        }
+      ],
+      "message": "**Alert {{ node.0.short_id }}** raised by the rule *{{ node.0.rule.name }}*, urgency {{ node.0.urgency }}.\n\nHost: **{{ store.host or 'unknown' }}** (HarfangLab agent `{{ store.agent_id }}`).\n\nIsolating cuts the host from the network, except for its connection to HarfangLab. Without a decision before the deadline, the host is not isolated.",
+      "outputs": {
+        "timeout": [
+          "9"
+        ],
+        "5d4d1b1f-1ac7-457a-8174-1287dac375a5": [
+          "8"
+        ],
+        "aeb22176-0720-4ed2-b861-7897718a1376": [
+          "6"
+        ]
+      },
+      "subtype": "ask",
+      "timeout": 3600,
+      "position": {
+        "x": 400.0,
+        "y": 900.0
+      }
+    },
+    "6": {
+      "name": "Isolate the host with HarfangLab",
+      "type": "action",
+      "outputs": {
+        "default": [
+          "7"
+        ]
+      },
+      "position": {
+        "x": 100.0,
+        "y": 1080.0
+      },
+      "arguments": {
+        "id": "{{ store.agent_id }}"
+      },
+      "action_uuid": "77fa2ed4-1b8d-4ea7-9e9f-4485eb6a0699",
+      "module_uuid": "8380240b-61a4-48b7-93e4-044a7ee2309b"
+    },
+    "7": {
+      "name": "Comment: host isolated",
+      "type": "action",
+      "outputs": {
+        "default": []
+      },
+      "position": {
+        "x": 100.0,
+        "y": 1260.0
+      },
+      "arguments": {
+        "uuid": "{{ node.0.alert_uuid }}",
+        "content": "{{ store.host or store.agent_id }} isolated with HarfangLab after an analyst approved it."
+      },
+      "action_uuid": "0d323de3-a864-4afe-a0c3-e7ff45883d7a",
+      "module_uuid": "92d8bb47-7c51-445d-81de-ae04edbb6f0a"
+    },
+    "8": {
+      "name": "Comment: isolation declined",
+      "type": "action",
+      "outputs": {
+        "default": []
+      },
+      "position": {
+        "x": 400.0,
+        "y": 1080.0
+      },
+      "arguments": {
+        "uuid": "{{ node.0.alert_uuid }}",
+        "content": "An analyst decided not to isolate {{ store.host or store.agent_id }}."
+      },
+      "action_uuid": "0d323de3-a864-4afe-a0c3-e7ff45883d7a",
+      "module_uuid": "92d8bb47-7c51-445d-81de-ae04edbb6f0a"
+    },
+    "9": {
+      "name": "Comment: no decision",
+      "type": "action",
+      "outputs": {
+        "default": []
+      },
+      "position": {
+        "x": 700.0,
+        "y": 1080.0
+      },
+      "arguments": {
+        "uuid": "{{ node.0.alert_uuid }}",
+        "content": "No decision before the deadline: {{ store.host or store.agent_id }} was not isolated."
+      },
+      "action_uuid": "0d323de3-a864-4afe-a0c3-e7ff45883d7a",
+      "module_uuid": "92d8bb47-7c51-445d-81de-ae04edbb6f0a"
+    },
+    "10": {
+      "name": "Comment: no HarfangLab agent",
+      "type": "action",
+      "outputs": {
+        "default": []
+      },
+      "position": {
+        "x": 700.0,
+        "y": 900.0
+      },
+      "arguments": {
+        "uuid": "{{ node.0.alert_uuid }}",
+        "content": "No HarfangLab agent in the events of this alert: nothing to isolate."
+      },
+      "action_uuid": "0d323de3-a864-4afe-a0c3-e7ff45883d7a",
+      "module_uuid": "92d8bb47-7c51-445d-81de-ae04edbb6f0a"
+    }
+  }
+}
