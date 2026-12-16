@@ -1,9 +1,9 @@
 {
   "uuid": "ee1b33ed-7bbc-4db5-b682-781892239829",
   "name": "Open a case from a ServiceNow security incident",
-  "description": "Opens a case when ServiceNow sends a new security incident, and comments the case each time the incident is sent again. The case is tagged `servicenow:<incident number>`, which is how the next calls find it. Its priority follows the ServiceNow priority (1 and 2 high, 3 medium, 4 and 5 low).\n\nNeeds: a webhook trigger with the content type `application/json` and a header authentication, and a ServiceNow business rule or outbound REST message that sends the header and a JSON body with `number` and `short_description`, plus optionally `description`, `priority`, `state`, `caller`, `cmdb_ci`, `assignment_group`, `comments` and `link`.\n\nNothing to fill in.",
+  "description": "Opens a case when ServiceNow sends a new security incident, and comments the case each time the incident is sent again. The case is tagged `servicenow:<incident number>`, which is how the next calls find it. Its priority follows the ServiceNow priority (1 and 2 high, 3 medium, 4 and 5 low).\n\nNeeds: the On-demand trigger with External checked, the content type `application/json` and a header authentication, and a ServiceNow business rule or outbound REST message that sends the header and a JSON body with `number` and `short_description`, plus optionally `description`, `priority`, `state`, `caller`, `cmdb_ci`, `assignment_group`, `comments` and `link`.\n\nNothing to fill in.",
   "tags": [
-    "Webhook",
+    "On-demand",
     "Cases",
     "ServiceNow"
   ],
@@ -21,7 +21,8 @@
         "y": 0.0
       },
       "module_uuid": "1ad1b7ce-e335-4532-83ce-1d43c864720c",
-      "trigger_uuid": "f7e1c3d0-4b8a-4f5e-9c6b-2e1f3a5b6c7d"
+      "trigger_uuid": "f7e1c3d0-4b8a-4f5e-9c6b-2e1f3a5b6c7d",
+      "called_by_playbook": true
     },
     "1": {
       "name": "Find the case of this incident",

@@ -9,7 +9,7 @@
   ],
   "nodes": {
     "0": {
-      "name": "Called by a playbook",
+      "name": "On-demand",
       "type": "trigger",
       "outputs": {
         "default": [

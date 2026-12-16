@@ -1,9 +1,9 @@
 {
   "uuid": "f1e1de78-3239-4e46-ac36-1cfa02f60df1",
   "name": "Add an indicator to an IOC collection from Slack",
-  "description": "Lets analysts add an indicator to an IOC collection from Slack with a slash command: `/sekoia-ioc <indicator> [reason]`. The playbook recognizes IP addresses, domains, URLs, emails and hashes, defanged values included (`1.2.3[.]4`, `hxxp://`), adds the indicator for 30 days, then answers in the channel through the `response_url` of the command. An unrecognized value gets a usage hint that only its author sees.\n\nNeeds: a webhook trigger created with the content type `application/x-www-form-urlencoded` and no authentication, and a Slack app with a slash command whose Request URL is the webhook URL. No Slack token is stored in the playbook.\n\nTo fill in: the IOC collection in the node \"Add IOC to IOC Collection\".",
+  "description": "Lets analysts add an indicator to an IOC collection from Slack with a slash command: `/sekoia-ioc <indicator> [reason]`. The playbook recognizes IP addresses, domains, URLs, emails and hashes, defanged values included (`1.2.3[.]4`, `hxxp://`), adds the indicator for 30 days, then answers in the channel through the `response_url` of the command. An unrecognized value gets a usage hint that only its author sees.\n\nNeeds: the On-demand trigger with External checked, the content type `application/x-www-form-urlencoded` and the URL authentication, and a Slack app with a slash command whose Request URL is the URL of the trigger, token included. No Slack token is stored in the playbook.\n\nTo fill in: the IOC collection in the node \"Add IOC to IOC Collection\".",
   "tags": [
-    "Webhook",
+    "On-demand",
     "IOC Collection",
     "Slack"
   ],
@@ -21,7 +21,8 @@
         "y": 0.0
       },
       "module_uuid": "1ad1b7ce-e335-4532-83ce-1d43c864720c",
-      "trigger_uuid": "f7e1c3d0-4b8a-4f5e-9c6b-2e1f3a5b6c7d"
+      "trigger_uuid": "f7e1c3d0-4b8a-4f5e-9c6b-2e1f3a5b6c7d",
+      "called_by_playbook": true
     },
     "1": {
       "name": "Read the command",

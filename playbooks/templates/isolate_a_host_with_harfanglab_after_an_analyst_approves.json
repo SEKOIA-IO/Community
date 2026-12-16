@@ -1,7 +1,7 @@
 {
   "uuid": "f414b0e8-2b93-4ff4-8b3b-a654aacf1b8e",
   "name": "Isolate a host with HarfangLab after an analyst approves",
-  "description": "On an urgent alert (urgency 70 or more), asks an analyst whether to isolate the host, then isolates it with HarfangLab. The decision is asked in the Sekoia inbox with the rule, the urgency and the host. Isolate: the host is isolated and the alert is commented. Don't isolate, or no decision within the timeout (1 hour by default): nothing is isolated and the alert says why.\n\nNeeds: a HarfangLab account. Reads the event fields `agent.id` (HarfangLab agent) and `host.name`.\n\nTo fill in: the account of the node \"Isolate the host with HarfangLab\"; on the trigger, the rules to run on. Change the urgency threshold and the timeout to your process.",
+  "description": "On an urgent alert (urgency 70 or more), asks an analyst whether to isolate the host, then isolates it with HarfangLab. The decision waits in the Decisions tab of the Playbooks page, with the rule, the urgency and the host. Isolate: the host is isolated and the alert is commented. Don't isolate, or no decision within the timeout (1 hour by default): nothing is isolated and the alert says why.\n\nNeeds: a HarfangLab account. Reads the event fields `agent.id` (HarfangLab agent) and `host.name`.\n\nTo fill in: the account of the node \"Isolate the host with HarfangLab\"; on the trigger, the rules to run on. Change the urgency threshold and the timeout to your process.",
   "tags": [
     "Alerts",
     "Human in the loop",

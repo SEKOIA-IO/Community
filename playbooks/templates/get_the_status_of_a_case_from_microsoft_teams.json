@@ -1,9 +1,9 @@
 {
   "uuid": "81191ea5-96cf-4aa7-8940-cf2050593340",
   "name": "Get the status of a case from Microsoft Teams",
-  "description": "Answers in a Microsoft Teams channel with the status of a case: mention the Sekoia outgoing webhook followed by the case ID, e.g. `@Sekoia CA1b2c3d4e5f6`. The card shows the title, status, priority, dates, number of comments and the last comment. An unknown or missing ID gets a usage hint.\n\nNeeds: a webhook trigger with the content type `application/json` and no authentication; in Teams, an outgoing webhook whose callback URL is the webhook URL, and a workflow \"Post to a channel when a webhook request is received\" for the answer.\n\nTo fill in: the URL of the Teams workflow in the node \"Read the message\" (`teams_workflow_url`).",
+  "description": "Answers in a Microsoft Teams channel with the status of a case: mention the Sekoia outgoing webhook followed by the case ID, e.g. `@Sekoia CA1b2c3d4e5f6`. The card shows the title, status, priority, dates, number of comments and the last comment. An unknown or missing ID gets a usage hint.\n\nNeeds: the On-demand trigger with External checked, the content type `application/json` and the URL authentication; in Teams, an outgoing webhook whose callback URL is the URL of the trigger, token included, and a workflow \"Post to a channel when a webhook request is received\" for the answer.\n\nTo fill in: the URL of the Teams workflow in the node \"Read the message\" (`teams_workflow_url`).",
   "tags": [
-    "Webhook",
+    "On-demand",
     "Cases",
     "MS Teams"
   ],
@@ -21,7 +21,8 @@
         "y": 0.0
       },
       "module_uuid": "1ad1b7ce-e335-4532-83ce-1d43c864720c",
-      "trigger_uuid": "f7e1c3d0-4b8a-4f5e-9c6b-2e1f3a5b6c7d"
+      "trigger_uuid": "f7e1c3d0-4b8a-4f5e-9c6b-2e1f3a5b6c7d",
+      "called_by_playbook": true
     },
     "1": {
       "name": "Read the message",
