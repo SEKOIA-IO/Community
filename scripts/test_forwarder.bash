@@ -102,10 +102,10 @@ case "$LOCATION" in
         HOST="intake.sekoia.io"
         ;;
     FRA2)
-        HOST="fra2.app.sekoia.io"
+        HOST="intake.fra2.sekoia.io"
         ;;
     MCO1)
-        HOST="mco1.app.sekoia.io"
+        HOST="intake.mco1.sekoia.io"
         ;;
     UAE1)
         HOST="app.uae1.sekoia.io"
